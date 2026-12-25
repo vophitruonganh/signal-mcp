@@ -27,7 +27,8 @@ mcp = FastMCP("signal", instructions=RULES)
 
 
 def script_command(name):
-    return f"python3 -u {shlex.quote(str(Path(__file__).with_name(name)))}"
+    # Not "python3": on a new Mac that only asks to install developer tools.
+    return f"{shlex.quote(sys.executable)} -u {shlex.quote(str(Path(__file__).with_name(name)))}"
 
 
 async def run(fn, *args):
@@ -53,10 +54,13 @@ chooser = None  # the open window, if any
 
 @mcp.tool()
 async def signal_choose_chats() -> dict:
-    """Open a window on the user's computer where they pick the Signal groups and people you may work with.
-    Only the user can pick. Use when they ask to choose or change chats, or when none is selected."""
+    """Set up Signal: open a window on the user's computer where they scan a QR code, if Signal is not linked
+    yet, and then pick the groups and people you may work with. Only the user can do this. Use for first-time
+    setup, when they ask to choose or change chats, or when none is selected."""
     global chooser
-    await run(signal.me)  # report setup errors here, not in a window
+    if not signal.installed():
+        return {"window": "not ready", "note": "signal-cli is still downloading. Tell the user, and call this "
+                "again in a minute. If it keeps failing, read ~/.signal-mcp/install.log."}
     fallback = {"window": "unavailable", "choose_command": script_command("choose.py"),
                 "note": "Ask the user to run choose_command in their own terminal."}
     if not shutil.which("osascript"):

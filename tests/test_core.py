@@ -98,7 +98,7 @@ class CoreTest(unittest.TestCase):
 
     def test_missing_signal_cli_is_explained(self):
         core = signal_core.Signal(home=tempfile.mkdtemp(dir="/tmp"), signal_cli="/nonexistent/signal-cli")
-        with self.assertRaisesRegex(signal_core.SignalError, "brew install signal-cli"):
+        with self.assertRaisesRegex(signal_core.SignalError, "downloads it on first launch"):
             core.list_groups()
 
 

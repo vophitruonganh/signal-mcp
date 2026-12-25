@@ -6,8 +6,10 @@ description: Use when the user wants to work with Signal - read, reply or react 
 # Working with Signal
 
 ## Setup
-1. `signal_status`. If signal-cli is missing, it is probably still installing (`~/.signal-mcp/install.log`). If no account is linked, give the user the command from the error to **run themselves**. Never link an account or display a link URI or QR code.
-2. No chat selected, or the user wants other chats: call `signal_choose_chats`. It opens a window where the user picks. Never run `choose_command` yourself and never edit the configuration file.
+1. `signal_status`. If no account is linked, no chat is selected, or the user wants other chats: call `signal_choose_chats`. It opens a window where the user scans a QR code (first time only) and ticks chats.
+2. If signal-cli is missing, it is still downloading (`~/.signal-mcp/install.log`). Try again in a minute.
+
+Never link an account yourself, display a link URI or QR code, run `choose_command`, or edit the configuration file.
 
 ## Watching for messages
 **If you have a `Monitor` tool (Claude Code):** run `Monitor` with `watch_command` from `signal_status`, with `persistent: true`. Each line is a new message: call `signal_wait_for_messages` with `timeout_seconds: 0` to get it. You can keep doing other work.

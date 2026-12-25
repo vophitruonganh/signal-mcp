@@ -26,13 +26,10 @@ HISTORY_PER_CHAT = 500
 EXTRAS = ("reaction", "sticker", "pollCreate", "pollVote", "pollTerminate", "pinMessage",
           "unpinMessage", "contacts", "previews")
 SETUP_HINT = (
-    "The plugin installs it with Homebrew on first launch; progress is in ~/.signal-mcp/install.log. "
-    "To install by hand: `brew install signal-cli qrencode`."
+    "The plugin downloads it on first launch, which takes a minute or two; progress is in "
+    "~/.signal-mcp/install.log. Try again shortly."
 )
-LINK_HINT = (
-    "The user links the account themselves by running this in a terminal and scanning the QR code: "
-    f"sh '{os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'link.sh')}'"
-)
+LINK_HINT = "Call signal_choose_chats: it opens a window with a QR code for the user to scan with their phone."
 
 
 class SignalError(Exception):
@@ -97,10 +94,11 @@ def show_mentions(data, me, number):
     return {**data, "message": text}
 
 
-def find_signal_cli():
+def find_signal_cli(home):
     # macOS GUI apps usually do not have Homebrew on PATH.
     for path in (os.environ.get("SIGNAL_CLI"), shutil.which("signal-cli"),
-                 "/opt/homebrew/bin/signal-cli", "/usr/local/bin/signal-cli"):
+                 "/opt/homebrew/bin/signal-cli", "/usr/local/bin/signal-cli",
+                 os.path.join(home, "tools", "bin", "signal-cli")):
         if path and os.path.exists(path):
             return path
     return "signal-cli"
@@ -120,7 +118,8 @@ class Signal:
         except FileExistsError:
             pass
         self._account = account or os.environ.get("SIGNAL_ACCOUNT")
-        self.signal_cli = signal_cli or find_signal_cli()
+        self._fixed_cli = signal_cli
+        self.signal_cli = signal_cli or find_signal_cli(self.home)
         self._me = None
         self.listening = threading.Event()
         self._listener = None
@@ -150,7 +149,16 @@ class Signal:
         except (OSError, ValueError, KeyError):
             return []
 
+    def installed(self):
+        if not self._fixed_cli and not shutil.which(self.signal_cli):  # it may have been downloaded since this process started
+            self.signal_cli = find_signal_cli(self.home)
+        return bool(shutil.which(self.signal_cli))
+
+    def linked(self):
+        return bool(self._account or self._linked())
+
     def account(self):
+        self.installed()
         if self._account:
             return self._account
         numbers = [a["number"] for a in self._linked()]

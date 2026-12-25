@@ -54,6 +54,19 @@ class ChooseWindowTest(unittest.TestCase):
         self.answer("[]\n")
         self.assertEqual(self.chosen(), ([], []))
 
+    def test_linking_shows_the_code_until_the_phone_scans_it(self):
+        cli = os.path.join(self.home, "signal-cli")
+        with open(cli, "w") as f:
+            f.write('#!/bin/sh\necho "sgnl://linkdevice?uuid=x"\nsleep 1\n')
+        with open(os.path.join(self.home, "osascript"), "w") as f:
+            f.write(f'#!/bin/sh\ncat > "{self.home}/shown"\nexec sleep 30\n')
+        os.chmod(cli, 0o755)
+        self.core.signal_cli = cli
+        with mock.patch.object(self.core, "linked", return_value=True):
+            choose.link(self.core)
+        with open(os.path.join(self.home, "shown")) as f:
+            self.assertEqual(f.read(), "sgnl://linkdevice?uuid=x\n")
+
     @unittest.skipUnless(sys.platform == "darwin", "macOS only")
     def test_real_window_draws_ticks_and_searches(self):
         import subprocess

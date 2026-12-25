@@ -22,25 +22,26 @@ Someone tags you in a Signal group. Your agent sees it, reacts with 👀, finds 
 
 ## Quick start
 
-You need a Mac with [Homebrew](https://brew.sh) and Signal on your phone. These steps are for **Claude Code**, including the Code tab of Claude Desktop. For other apps, see [Codex, Antigravity and Claude Desktop chat](#other-apps).
+You need a Mac and Signal on your phone. Nothing else to install first.
 
-**1. Install the plugin**, then open a new session.
+**Let your AI install it.** Paste this into Claude Code, the Code tab of Claude Desktop, Codex or Antigravity:
 
-```bash
-claude plugin marketplace add vophitruonganh/signal-mcp
+```text
+Install Signal MCP for me by following https://github.com/vophitruonganh/signal-mcp/blob/main/INSTALL.md
 ```
 
+**Or install it yourself.** Open Terminal, paste this line and press Return:
+
 ```bash
-claude plugin install signal@signal-tools
+curl -fsSL https://raw.githubusercontent.com/vophitruonganh/signal-mcp/main/install.sh | sh
 ```
 
-The first launch downloads `signal-cli` in the background, which takes a few minutes.
+Then, in the window that opens:
 
-**2. Link your account.** Ask Claude to *"check the Signal connection"*. It gives you a command to run in your terminal, which shows a QR code. On your phone, open **Signal > Settings > Linked devices** and scan it. Never share that code.
+1. Scan the QR code with your phone (**Signal > Settings > Linked devices**).
+2. Tick the chats you want and press **Save**.
 
-**3. Choose your chats.** Type `/signal:choose`, tick the ones you want and press **Save**.
-
-**4. Say "watch Signal".** Then ask a friend to tag you.
+Quit and reopen your app, say **"watch Signal"**, and ask a friend to tag you.
 
 ## Only the chats you tick
 
@@ -90,62 +91,6 @@ Your Mac becomes a linked device, like Signal Desktop. [`signal-cli`](https://gi
 
 > [!NOTE]
 > Claude Code is woken by new messages while the session is open. Codex, Antigravity and Claude Desktop chat cannot be woken, so keep one conversation just for watching.
-
-## Other apps
-
-Clone the repository to a permanent place first:
-
-```bash
-git clone https://github.com/vophitruonganh/signal-mcp.git ~/signal-mcp
-```
-
-<details>
-<summary><b>Codex</b></summary>
-
-```bash
-codex plugin marketplace add ~/signal-mcp
-```
-
-```bash
-codex plugin add signal@signal-tools
-```
-
-</details>
-
-<details>
-<summary><b>Antigravity</b></summary>
-
-```bash
-mkdir -p ~/.gemini/config/plugins && cp -R ~/signal-mcp/plugins/signal ~/.gemini/config/plugins/signal
-```
-
-</details>
-
-<details>
-<summary><b>Claude Desktop chat</b></summary>
-
-Add this to `~/Library/Application Support/Claude/claude_desktop_config.json`, with your own home folder in the path:
-
-```json
-{
-  "mcpServers": {
-    "signal": {
-      "command": "sh",
-      "args": ["/Users/YOU/signal-mcp/plugins/signal/run.sh"]
-    }
-  }
-}
-```
-
-</details>
-
-Restart the app, then link your account:
-
-```bash
-sh ~/signal-mcp/plugins/signal/link.sh
-```
-
-Finally, say *"choose Signal chats"* to open the window.
 
 ## Make it yours
 
@@ -216,9 +161,9 @@ Open a new session, or quit and reopen the app.
 </details>
 
 <details>
-<summary><b>"signal-cli was not found", or the server times out</b></summary>
+<summary><b>The window did not open, or I closed it</b></summary>
 
-The first download may still be running. Check it with `tail -f ~/.signal-mcp/install.log`, then restart the app. To install it yourself, run `brew install signal-cli qrencode`.
+Run the install line again, or ask your agent to "set up Signal". Details are in `~/.signal-mcp/setup.log` and `~/.signal-mcp/install.log`.
 
 </details>
 
@@ -245,15 +190,9 @@ The agent sees only messages that arrive while the plugin runs. Messages sent wh
 
 ## Update or uninstall
 
-```bash
-claude plugin marketplace update signal-tools && claude plugin update signal@signal-tools
-```
+To update, run the install line again. Your chats, template and linked account are kept.
 
-```bash
-claude plugin uninstall signal@signal-tools
-```
-
-After uninstalling, run `pkill -f signal-mcp/sig.sock`, delete `~/.signal-mcp`, and remove the linked device in Signal on your phone. For a cloned copy, update with `git pull`; for Antigravity, also copy the folder again.
+To uninstall, remove **signal** from your app's plugin or MCP settings, run `pkill -f signal-mcp/sig.sock`, delete `~/.signal-mcp`, and remove the linked device in Signal on your phone.
 
 ## What has been tested
 
@@ -263,7 +202,7 @@ After uninstalling, run `pkill -f signal-mcp/sig.sock`, delete `~/.signal-mcp`, 
 | ✅ | Automated tests on Python 3.9 and 3.13, against a fake Signal daemon |
 | ⬜ | Codex, Antigravity and Claude Desktop chat |
 | ⬜ | Direct messages, editing, deleting, polls and group management on a real account |
-| ⬜ | Automatic installation on a clean Mac |
+| ⬜ | Installation and QR linking on a clean Mac |
 
 Tried one of the open items? [Tell us how it went](https://github.com/vophitruonganh/signal-mcp/issues), without phone numbers, QR codes or private messages.
 
