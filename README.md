@@ -6,6 +6,7 @@
   <a href="https://github.com/vophitruonganh/signal-mcp/releases"><img src="https://img.shields.io/github/v/release/vophitruonganh/signal-mcp?color=2c6bed&label=release" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/platform-macOS-2c6bed" alt="Platform: macOS">
   <img src="https://img.shields.io/badge/protocol-MCP-2c6bed" alt="Protocol: MCP">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-2c6bed" alt="License: Apache 2.0"></a>
   <img src="https://img.shields.io/badge/status-early%20release-e0a100" alt="Status: early release">
 </p>
 
@@ -277,6 +278,10 @@ python3 -m unittest discover -s tests
 ```bash
 uv run --script tests/e2e.py
 ```
+
+## License
+
+[Apache License 2.0](LICENSE)
 
 ---
 
