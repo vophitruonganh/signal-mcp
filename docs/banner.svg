@@ -27,5 +27,5 @@
   <text x="788" y="324" class="msg"><tspan class="bold">Tests:</tspan> 46 of 48 passed</text>
   <text x="788" y="356" class="msg"><tspan class="bold">Blocking:</tspan> uploads over 10 MB fail</text>
   <line x1="788" y1="380" x2="1164" y2="380" stroke="#7fa6f7"/>
-  <text x="788" y="416" font-size="18" fill="#dbe7ff">🤖 AI content</text>
+  <text x="788" y="416" font-size="18" fill="#dbe7ff">🤖 AI-generated content</text>
 </svg>

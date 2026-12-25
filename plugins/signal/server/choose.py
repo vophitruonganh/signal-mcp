@@ -9,6 +9,7 @@ import sys
 import time
 from pathlib import Path
 
+import windows
 from signal_core import Signal, SignalError
 
 
@@ -102,7 +103,10 @@ def main():
     if new:
         wait_for_chats(signal)
     if "--window" in sys.argv:
-        return window(signal)
+        window(signal)
+        if signal.selected() and not signal.prefs.exists():  # first setup: everything has a default, Save is enough
+            windows.settings(signal)
+        return
     selected = signal.selected()
     pick("groups", [(g["id"], g["name"]) for g in signal.list_groups()], selected, signal.select_groups)
     pick("contacts", [(c["id"], c["name"]) for c in signal.contacts()], selected, signal.select_contacts)

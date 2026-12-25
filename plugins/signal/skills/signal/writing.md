@@ -25,7 +25,7 @@ One idea per paragraph, 1-3 sentences each, with a blank line between. Explain a
 - A report or update with two or more parts: open with the point as a sentence, without a label. Then for each part a short **bold label** on its own line and `•` bullets under it, one line each. A blank line between parts. This lets people skim on a phone.
 - The opening sentence carries only the one thing that matters most, such as the blocker or the decision. It does not list what the bullets say: each fact appears once.
 - A bullet is something you would say out loud, not a form field. "Photos over 10 MB fail to upload, Minh is on it" beats "Upload: error (>10 MB), in progress".
-- Labels are plain words for this message ("Works", "Not tested yet", "Need from you"), not the same fixed set every time. No label for a part that has nothing to say, and no icon on labels.
+- Labels are plain words for this message ("Works", "Not tested yet", "Need from you"), not the same fixed set every time. No label for a part that has nothing to say.
 - Close with the request or next step as a sentence. Do not repeat it if the opening already asked.
 - Steps or choices: `1.` `2.` `3.` so people can answer by number.
 - Bold only what a skimming reader must not miss: the decision, the deadline, the blocker. At most two or three per message besides labels.
@@ -48,7 +48,7 @@ Silence, a reaction, or an unclear "ok" to a message with several choices is not
 > I would go with 1 and release after lunch, so the whole team is here. Reply 1 or 2 is enough.
 
 ## Reports
-Each kind has parts a reader expects. Cover them in this order, in your own sentences; skip a part only when it truly does not apply.
+Ready-made shapes are in [templates.md](templates.md). Each kind has parts a reader expects. Cover them in this order, in your own sentences; skip a part only when it truly does not apply.
 
 | Kind | Cover |
 |---|---|
@@ -105,15 +105,18 @@ Write `@[Name]` where the person's name belongs in the sentence; `signal_members
 > If Friday works for you, I will tell the team today.
 
 ## Sounding like a person
-- Write as the user would speak to this person: same language, same forms of address as earlier in the chat (`signal_history`). Unsure: ask the user.
+- Write as the user would speak to this person: same language, and the forms of address from "How to address people" in SKILL.md.
 - Say who did what. "I fixed the upload bug" beats "The upload bug has been resolved".
+- Compose in the language of the chat. The examples here are English: take the idea, then say it the way a colleague would say it aloud in that language. Do not carry over English word order, passives or set phrases such as "is enough" or "will arrive".
+- Use the full everyday verb: submit a form, order a sign to be made, take leave. If a word has two meanings in that language (a colour, "before" or "by" a day), pick the one that cannot be misread.
+- Keep a deadline exactly as given: "by Friday" includes Friday.
+- A loss or a win that belongs to the team or company is "ours", not "mine".
 - Bad news plainly and early, then what is being done. No blame.
 - Do not copy the example wording. No openers ("I hope this finds you well"), no closing summary, no "please be informed", no praise for its own work.
 - Read it once as the reader. Cut anything they would skip.
 
 ## Emoji
 An emoji must carry meaning; the text must still be complete without it.
-- Usually none. At most one per message, or one per line in a status list where every line has a status.
-- Status: ✅ done and verified, ⏳ in progress, ⛔ blocked, ⚠️ needs attention, 🚨 live incident only. Same meaning every time.
+- How many: `emoji` in `how_to_reply` for that chat. In a list where every line has a status, at most one per line.
+- Same meaning every time: ✅ done and verified, ⏳ in progress, ❌ failed, ⚠️ risk, 👉 the reader needs to act.
 - Never as a bullet, a heading ornament or a mood. None in bad news to a customer or manager, apologies, or messages about people.
-- In casual chat, follow the other person: if they use them, one is fine.

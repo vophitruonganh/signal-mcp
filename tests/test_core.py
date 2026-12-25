@@ -35,8 +35,29 @@ class CoreTest(unittest.TestCase):
             self.core.ingest(env)
         got = self.core.claim()
         self.assertEqual([m["message_id"] for m in got], ["6:u2", "7:u2"])
-        self.assertEqual(len(got[1]["untrusted_text"]), 500)
+        self.assertEqual(got[1]["untrusted_text"], "x" * 900)
         self.assertEqual(got[0]["chat_name"], "Dev")
+
+    def test_long_text_and_quote_arrive_whole(self):
+        text = "đ" * 60000 + "END"  # Signal sends up to 64 KB of text
+        env = envelope(reply=True, text=text)
+        env["dataMessage"]["quote"]["text"] = text
+        self.core.ingest(env)
+        [message] = self.core.history("G1=")
+        self.assertEqual(message["untrusted_text"], text)
+        self.assertEqual(message["quote"]["untrusted_text"], text)
+        self.assertEqual(self.core.claim(), [message])
+
+    def test_sent_text_is_kept_whole(self):
+        self.core.send("G1=", "y" * 900)
+        self.assertEqual(self.core.history("G1=")[0]["untrusted_text"], "y" * 900)
+
+    def test_many_long_messages_come_in_batches_without_loss(self):
+        for ts in (1, 2, 3):
+            self.core.ingest(envelope(ts=ts, text=str(ts) * 15000))
+        self.assertEqual([m["message_id"] for m in self.core.claim()], ["1:u2", "2:u2"])
+        self.assertEqual([m["message_id"] for m in self.core.claim()], ["3:u2"])
+        self.assertEqual([m["message_id"] for m in self.core.history("G1=")], ["2:u2", "3:u2"])
 
     def test_message_delivered_once_across_processes(self):
         other = signal_core.Signal(home=self.home, account="+84900000000")
@@ -51,7 +72,7 @@ class CoreTest(unittest.TestCase):
         method, params = self.daemon.calls[-1]
         self.assertEqual(method, "send")
         self.assertEqual(params["groupId"], "G1=")
-        self.assertEqual(params["message"], "Done.\n\n┄┄┄┄┄┄┄┄┄┄\n🤖 AI content")
+        self.assertEqual(params["message"], "Done.\n\n┄┄┄┄┄┄┄┄┄┄\n🤖 AI-generated content")
         self.assertEqual((params["quoteTimestamp"], params["quoteAuthor"]), (100, "u2"))
 
     def test_react(self):

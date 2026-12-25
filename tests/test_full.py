@@ -121,7 +121,9 @@ class FullTest(unittest.TestCase):
             with self.subTest(method), self.assertRaisesRegex(Err, "allow-admin"):
                 self.core.command(method, {})
         open(os.path.join(self.home, "allow-admin"), "w").close()
-        self.core.command("setPin", {"pin": "0000"})
+        held = self.core.command("setPin", {"pin": "0000"})
+        self.assertNotIn("setPin", [m for m, _ in self.daemon.calls])  # unlocked, but still asks each time
+        self.core.approve(held["id"], held["summary"])
         self.assertEqual(self.daemon.calls[-1][0], "setPin")
 
     def test_hidden_files_cannot_be_attached(self):

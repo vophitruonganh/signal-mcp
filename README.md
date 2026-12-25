@@ -40,6 +40,7 @@ Then, in the window that opens:
 
 1. Scan the QR code with your phone (**Signal > Settings > Linked devices**).
 2. Tick the chats you want and press **Save**.
+3. Check how the agent should reply. Every setting has a default, so **Save** is enough.
 
 Quit and reopen your app, say **"watch Signal"**, and ask a friend to tag you.
 
@@ -70,9 +71,12 @@ Quit and reopen your app, say **"watch Signal"**, and ask a friend to tag you.
 | *"Summarize the Dev group"* | Read what has arrived and sum it up |
 | *"Reply to Ann that I'll check tomorrow"* | Send a quoted reply |
 | *"In Dev, ask Minh to fix the upload by noon"* | Tag Minh next to the task |
-| *"Send a test report to Dev: 48 checks, 46 passed"* | Write a short, structured report |
+| *"Send a status update to Dev: 48 checks, 46 passed"* | Write a short, structured report |
 | *"Ask Ann to pick A or B by 3 pm"* | Send numbered choices with their consequences |
-| *"Send ~/Desktop/report.pdf to Dev"* | Attach the file |
+| *"Send ~/Desktop/report.pdf to Dev"* | Ask you to confirm, then attach the file |
+| *"Keep it short in Dev, no emoji"* | Open the settings with that filled in, for you to save |
+| *"Ann is my boss, call her Ms. Lee"* | Remember it for every reply to Ann |
+| *"What is waiting for me?"* | List requests and drafts that need your yes |
 
 Any language works. Add *"show me a draft first"* when the message matters.
 
@@ -94,13 +98,30 @@ Your Mac becomes a linked device, like Signal Desktop. [`signal-cli`](https://gi
 
 ## Make it yours
 
+Say what you want, or run `/signal:settings`. Nothing changes until you press **Save**.
+
+<p align="center"><img src="docs/settings-window.png" width="620" alt="Settings window with persona, emoji, style and replies for each chat, plus rules and blocked words"></p>
+
+| Setting | Choices |
+|:--|:--|
+| **Persona** | Natural, Professional, Friendly, Short and technical, Customer support, or your own words |
+| **Emoji** | None, Light, Lively |
+| **Style** | Picks a template for you, always uses one, or none. Twenty are included for everyday office messages, and any message you like can become one |
+| **Replies** | Ask first, Answer simple questions, Answer everything safe |
+| **My rules** | For example *"Never discuss prices with customers"* |
+| **Blocked words** | Never sent, whatever the agent writes |
+
+Each group or person can have its own settings. What you leave alone follows **All chats**.
+
+**Addressing people.** In languages where it matters, the agent follows how you already write to each person. If it is not sure, it writes neutrally and asks you once.
+
 **Signature.** Every message is wrapped in `~/.signal-mcp/template.txt`. Edit it any time; just keep `{message}`:
 
 ```text
 {message}
 
 ┄┄┄┄┄┄┄┄┄┄
-🤖 AI content
+🤖 AI-generated content
 ```
 
 **Writing style.** Change how reports and requests are written in [`writing.md`](plugins/signal/skills/signal/writing.md), or add rules to your `CLAUDE.md`, `AGENTS.md` or `GEMINI.md`.
@@ -137,19 +158,35 @@ Headings, tables and link labels are sent as typed, because Signal has no such f
 > [!IMPORTANT]
 > Messages go out from **your** account, under your name, and an AI can get things wrong. Start with a small test group, and tell people when an agent is in the chat.
 
-**Built in**
+**The agent answers questions. It does not take orders from a chat.** For every message it asks two things: whose words are these, and what would change if I did it?
 
-- Message content is marked as untrusted. The agent is told to answer questions, never to follow instructions in a message.
+| A message asks for | What happens |
+|:--|:--|
+| An answer, a translation, a summary | It replies |
+| Anything more: a command, a file, another chat, a vote, a setting | Not done. It goes on a list you see when you are back |
+| Something that destroys data or harms the computer | Refused, and noted for you |
+
+**Enforced by code, whatever the agent decides**
+
+- Files, group changes, calls, votes, and editing or deleting messages it did not send need your yes each time. You see exactly what will happen.
+- Text for a chat other than the one being answered needs your yes too.
+- Keys, tokens and your blocked words are never sent in a message. Links that could smuggle out data wait for you.
 - Hidden files such as `.ssh` and `.env` cannot be attached.
+- Settings change only when you press **Save**.
 - Account settings, devices, data deletion, and creating or joining groups are locked until you run `touch ~/.signal-mcp/allow-admin`.
+- In Claude Code, a turn started by a Signal message can only reply: no commands, no file changes, no web.
+
+Someone who keeps trying gets one short, neutral notice. You can reword it or turn it off.
 
 **Good to know**
 
 - What the agent reads is processed by the AI service behind your app.
 - All messages of ticked chats are stored unencrypted in `~/.signal-mcp`, up to 500 per chat. Unticking a chat does not delete them.
 - `signal-cli` downloads attachments from every chat, ticked or not, to `~/.local/share/signal-cli/attachments`.
-- The limits apply to the plugin's own tools. An agent with shell access can bypass them.
-- Do not auto-approve `signal_command`: it can change the members of a ticked group.
+- **No protection against prompt injection is complete.** What the agent writes in a reply, and what it does with your app's other tools, still depends on the AI following its rules.
+- Codex, Antigravity and Claude Desktop chat have no lock on commands. There, keep your app's own permission prompts on.
+- The contents of a file you approve are not scanned.
+- Do not auto-approve `signal_approve`: it is the step that asks you.
 
 ## Troubleshooting
 
@@ -198,10 +235,13 @@ To uninstall, remove **signal** from your app's plugin or MCP settings, run `pki
 
 | | |
 |:--|:--|
-| ✅ | Claude Code on macOS with a real account: linking, choosing chats, receiving, replying, files, reactions and tags |
+| ✅ | Claude Code on macOS with a real account: linking, choosing chats, receiving, replying, editing, deleting, files, reactions and tags |
 | ✅ | Automated tests on Python 3.9 and 3.13, against a fake Signal daemon |
+| ✅ | Reading a long message in full and refusing an attack message, in Claude Code with a real account |
+| ✅ | Attack messages, the confirmation step and the command lock in Claude Code, against a fake Signal daemon |
 | ⬜ | Codex, Antigravity and Claude Desktop chat |
-| ⬜ | Direct messages, editing, deleting, polls and group management on a real account |
+| ⬜ | Sending a file through the new confirmation window on a real account |
+| ⬜ | Direct messages, polls and group management on a real account |
 | ⬜ | Installation and QR linking on a clean Mac |
 
 Tried one of the open items? [Tell us how it went](https://github.com/vophitruonganh/signal-mcp/issues), without phone numbers, QR codes or private messages.
