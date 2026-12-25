@@ -1,52 +1,29 @@
-# Signal MCP
+<p align="center">
+  <img src="docs/banner.svg" alt="Signal MCP: your AI agent, in the Signal chats you choose" width="100%">
+</p>
 
-Let your AI agent read and answer [Signal](https://signal.org) messages, only in the groups and people you choose.
+<p align="center">
+  <a href="https://github.com/vophitruonganh/signal-mcp/releases"><img src="https://img.shields.io/github/v/release/vophitruonganh/signal-mcp?color=2c6bed&label=release" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/platform-macOS-2c6bed" alt="Platform: macOS">
+  <img src="https://img.shields.io/badge/protocol-MCP-2c6bed" alt="Protocol: MCP">
+  <img src="https://img.shields.io/badge/status-early%20release-e0a100" alt="Status: early release">
+</p>
 
-Signal MCP is a plugin for **Claude Code**, **Claude Desktop**, **Codex** and **Antigravity**. It runs a local [MCP](https://modelcontextprotocol.io) server on top of [`signal-cli`](https://github.com/AsamK/signal-cli), linked to your own Signal account.
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#what-you-can-say">Usage</a> ·
+  <a href="#make-it-yours">Customize</a> ·
+  <a href="#privacy-and-safety">Privacy</a> ·
+  <a href="#troubleshooting">Troubleshooting</a>
+</p>
 
-<img src="docs/choose-window.png" alt="The window for choosing Signal chats, with a checkbox for each group and person" width="420">
+Someone tags you in a Signal group. Your agent sees it, reacts with 👀, finds the answer and replies, in the groups and people **you** ticked and nowhere else.
 
-> [!IMPORTANT]
-> This is an early release (0.1.0) and an unofficial project, not affiliated with Signal. Messages are sent from **your** account, under your name. Try it in a small test group first. See [what has been tested](#project-status).
+## Quick start
 
-## Contents
+You need a Mac with [Homebrew](https://brew.sh) and Signal on your phone. These steps are for **Claude Code**, including the Code tab of Claude Desktop. For other apps, see [Codex, Antigravity and Claude Desktop chat](#other-apps).
 
-- [Features](#features)
-- [Requirements](#requirements)
-- [Installation](#installation)
-- [First-time setup](#first-time-setup)
-- [Usage](#usage)
-- [Customization](#customization)
-- [Security and privacy](#security-and-privacy)
-- [Troubleshooting](#troubleshooting)
-- [Updating and uninstalling](#updating-and-uninstalling)
-- [Project status](#project-status)
-- [Development](#development)
-
-## Features
-
-- **You choose the chats.** Pick groups and people in a checkbox window. The agent has no tool to select chats for itself.
-- **Live messages.** In a group, the agent is notified when someone tags or replies to you. For a chosen person, it is notified of every direct message.
-- **Seen and done reactions.** Each message the agent picks up gets 👀. The agent then replies, or changes the reaction when the work is done.
-- **Natural replies.** Quoted replies, files, tags by name (`@[Ann]`), and Markdown turned into Signal formatting.
-- **Better reports.** A built-in writing guide covers test reports, status updates, incidents, reviews and requests for a decision.
-- **Your template.** Change or remove the signature added to every message.
-- **The rest of `signal-cli`.** Edit and delete messages, polls, pins and group management, with risky commands locked by default.
-
-## Requirements
-
-- macOS
-- [Homebrew](https://brew.sh)
-- Signal on your phone
-- Claude Code, Claude Desktop, Codex or Antigravity
-
-On first launch the plugin installs whatever is missing among [`uv`](https://docs.astral.sh/uv/), `signal-cli` and `qrencode`, using Homebrew.
-
-## Installation
-
-### Claude Code
-
-This also covers the **Code** tab of Claude Desktop.
+**1. Install the plugin**, then open a new session.
 
 ```bash
 claude plugin marketplace add vophitruonganh/signal-mcp
@@ -56,17 +33,73 @@ claude plugin marketplace add vophitruonganh/signal-mcp
 claude plugin install signal@signal-tools
 ```
 
-Open a new session afterwards.
+The first launch downloads `signal-cli` in the background, which takes a few minutes.
 
-### Other apps
+**2. Link your account.** Ask Claude to *"check the Signal connection"*. It gives you a command to run in your terminal, which shows a QR code. On your phone, open **Signal > Settings > Linked devices** and scan it. Never share that code.
 
-Clone the repository to a permanent place first. Moving it later breaks the installation.
+**3. Choose your chats.** Type `/signal:choose`, tick the ones you want and press **Save**.
+
+**4. Say "watch Signal".** Then ask a friend to tag you.
+
+## Only the chats you tick
+
+<table>
+<tr>
+<td width="46%"><img src="docs/choose-window.png" alt="Window with a checkbox for each Signal group and person"></td>
+<td valign="middle">
+
+**You decide, not the agent.** It has no tool for selecting chats. Open the window again any time to add or remove one.
+
+**In groups**, it wakes only when someone tags you or replies to you.
+
+**With people you ticked**, it wakes on every direct message.
+
+**Everything else is ignored.** Messages from other chats are never shown to the agent.
+
+</td>
+</tr>
+</table>
+
+## What you can say
+
+| Say this | And the agent will |
+|:--|:--|
+| *"Watch Signal"* | Answer new messages until you say stop |
+| *"Summarize the Dev group"* | Read what has arrived and sum it up |
+| *"Reply to Ann that I'll check tomorrow"* | Send a quoted reply |
+| *"In Dev, ask Minh to fix the upload by noon"* | Tag Minh next to the task |
+| *"Send a test report to Dev: 48 checks, 46 passed"* | Write a short, structured report |
+| *"Ask Ann to pick A or B by 3 pm"* | Send numbered choices with their consequences |
+| *"Send ~/Desktop/report.pdf to Dev"* | Attach the file |
+
+Any language works. Add *"show me a draft first"* when the message matters.
+
+Reactions tell people where things stand: 👀 picked up, 👍 noted, ✅ done.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A["Signal"] <--> B["signal-cli<br/>on your Mac"]
+    B <--> C["Signal MCP<br/>only ticked chats"]
+    C <--> D["Your agent"]
+```
+
+Your Mac becomes a linked device, like Signal Desktop. [`signal-cli`](https://github.com/AsamK/signal-cli) handles the Signal connection, and this plugin filters, stores and formats messages.
+
+> [!NOTE]
+> Claude Code is woken by new messages while the session is open. Codex, Antigravity and Claude Desktop chat cannot be woken, so keep one conversation just for watching.
+
+## Other apps
+
+Clone the repository to a permanent place first:
 
 ```bash
 git clone https://github.com/vophitruonganh/signal-mcp.git ~/signal-mcp
 ```
 
-**Codex**
+<details>
+<summary><b>Codex</b></summary>
 
 ```bash
 codex plugin marketplace add ~/signal-mcp
@@ -76,15 +109,21 @@ codex plugin marketplace add ~/signal-mcp
 codex plugin add signal@signal-tools
 ```
 
-**Antigravity**
+</details>
+
+<details>
+<summary><b>Antigravity</b></summary>
 
 ```bash
 mkdir -p ~/.gemini/config/plugins && cp -R ~/signal-mcp/plugins/signal ~/.gemini/config/plugins/signal
 ```
 
-**Claude Desktop chat**
+</details>
 
-Add this to `~/Library/Application Support/Claude/claude_desktop_config.json`, with your real home folder in the path:
+<details>
+<summary><b>Claude Desktop chat</b></summary>
+
+Add this to `~/Library/Application Support/Claude/claude_desktop_config.json`, with your own home folder in the path:
 
 ```json
 {
@@ -97,84 +136,19 @@ Add this to `~/Library/Application Support/Claude/claude_desktop_config.json`, w
 }
 ```
 
-Restart the app after installing.
+</details>
 
-## First-time setup
-
-### 1. Wait for the first launch
-
-Downloading `signal-cli` takes a few minutes and runs in the background. Follow its progress with:
-
-```bash
-tail -f ~/.signal-mcp/install.log
-```
-
-If the app reports that the server timed out, restart it once the download is done.
-
-### 2. Link your Signal account
-
-Ask your agent to *"check the Signal connection"*. If no account is linked, it gives you a command ending in `link.sh`. Run that command yourself in a terminal. If you cloned the repository, it is:
+Restart the app, then link your account:
 
 ```bash
 sh ~/signal-mcp/plugins/signal/link.sh
 ```
 
-On your phone, open **Signal > Settings > Linked devices > Link new device** and scan the QR code.
+Finally, say *"choose Signal chats"* to open the window.
 
-> [!WARNING]
-> Never share the QR code. Whoever scans it controls which account this computer is linked to.
+## Make it yours
 
-### 3. Choose chats
-
-| App | What to do |
-|---|---|
-| Claude Code | Type `/signal:choose` |
-| Claude Desktop chat | Use the `choose` prompt of the signal server, or say "choose Signal chats" |
-| Codex, Antigravity | Say "choose Signal chats" |
-
-Tick the groups and people you want, then press **Save**. The search box also finds accented names typed without accents. **Cancel** keeps the current choice. Do the same again any time to add or remove chats.
-
-## Usage
-
-Talk to your agent in any language.
-
-| You say | What happens |
-|---|---|
-| "Watch Signal" | Handles new messages and replies until you say stop |
-| "Stop watching Signal" | Stops |
-| "Summarize the Dev group" | Reads the messages received so far |
-| "Send 'deploy is done' to Dev" | Sends a new message |
-| "Reply to Ann that I will check tomorrow" | Sends a quoted reply |
-| "Send ~/Desktop/report.pdf to Dev" | Sends a file |
-| "In Dev, ask Minh to fix the upload by noon" | Tags Minh next to the task |
-| "Send a test report to Dev: 48 checks, 46 passed..." | Writes and sends a structured report |
-| "Ask Ann to choose between A and B by 3 pm" | Sends numbered choices with their consequences |
-| "Delete your last message" | Deletes it for everyone |
-
-For an important message, add *"show me a draft first"*.
-
-### How watching works
-
-- **Claude Code** is woken by new messages while the session stays open.
-- **Codex, Antigravity and Claude Desktop chat** cannot be woken. The agent has to keep waiting for messages, so use a separate conversation for it.
-- Messages you send yourself never wake the agent. To test, ask someone else to tag you.
-- While watching, the agent answers ordinary questions by itself. Requests to change something are declined and reported to you.
-
-### Reactions
-
-| Reaction | Meaning |
-|---|---|
-| 👀 | The agent picked up the message (added automatically) |
-| 👍 or ❤️ | Noted, no answer needed |
-| ✅ | Done and checked |
-
-Reactions come from your account, so people will read 👀 as *you* having seen the message.
-
-## Customization
-
-### Message template
-
-Every text message is wrapped in `~/.signal-mcp/template.txt`, created on first use:
+**Signature.** Every message is wrapped in `~/.signal-mcp/template.txt`. Edit it any time; just keep `{message}`:
 
 ```text
 {message}
@@ -183,122 +157,118 @@ Every text message is wrapped in `~/.signal-mcp/template.txt`, created on first 
 🤖 AI content
 ```
 
-```bash
-open -e ~/.signal-mcp/template.txt
-```
+**Writing style.** Change how reports and requests are written in [`writing.md`](plugins/signal/skills/signal/writing.md), or add rules to your `CLAUDE.md`, `AGENTS.md` or `GEMINI.md`.
 
-Edits apply to the next message. `{message}` must stay in the file, otherwise nothing is sent. Delete the file to restore the default. If you remove the AI label, readers cannot tell that an AI wrote the message.
+<details>
+<summary><b>Formatting</b></summary>
 
-### Formatting
-
-| Write | Shown in Signal as |
-|---|---|
+| Write | Signal shows |
+|:--|:--|
 | `**bold**` | bold |
 | `*italic*` | italic |
 | `~~strike~~` | strikethrough |
-| `` `code` `` or a fenced block | monospace |
+| `` `code` `` | monospace |
 | `\|\|spoiler\|\|` | hidden until tapped |
 
 Headings, tables and link labels are sent as typed, because Signal has no such formatting.
 
-### Writing style
+</details>
 
-Edit [`writing.md`](plugins/signal/skills/signal/writing.md) to change how reports and requests are written, or add your own rules to `CLAUDE.md`, `AGENTS.md` or `GEMINI.md`.
-
-### Environment variables
+<details>
+<summary><b>Environment variables</b></summary>
 
 | Variable | Purpose |
-|---|---|
+|:--|:--|
 | `SIGNAL_ACCOUNT` | Phone number to use when several accounts are linked |
 | `SIGNAL_HOME` | Data folder, `~/.signal-mcp` by default |
 | `SIGNAL_CLI` | Path to the `signal-cli` executable |
 | `SIGNAL_NO_AUTO_INSTALL` | Set to `1` to turn off automatic installation |
 
-## Security and privacy
+</details>
 
-**Protections**
+## Privacy and safety
 
-- The agent can read, send and react only in chats you ticked.
-- Message content is marked as untrusted, and the agent is told never to follow instructions found in it.
-- Files in hidden locations, such as `.ssh` or `.env`, cannot be attached.
-- Creating or joining groups, account settings, devices, PIN and data deletion are locked. Unlock them with `touch ~/.signal-mcp/allow-admin`; delete that file to lock them again.
+> [!IMPORTANT]
+> Messages go out from **your** account, under your name, and an AI can get things wrong. Start with a small test group, and tell people when an agent is in the chat.
 
-**Limits you should know**
+**Built in**
 
-- These protections cover the plugin's own tools. An agent with shell access can bypass them.
-- An AI can misread a message or add something you did not say. Review what matters.
-- What the agent reads is processed by the AI service behind your app. Consider telling the other people in the chat.
-- All messages of chosen chats, tagged or not, are stored **unencrypted** in `~/.signal-mcp`, up to 500 per chat. Removing a chat does not delete what is stored.
-- Signal delivers every message to a linked device. The plugin discards messages from other chats, but `signal-cli` still downloads their attachments to `~/.local/share/signal-cli/attachments`.
-- Do not let your app approve `signal_command` automatically. It can change the members of a chosen group.
+- Message content is marked as untrusted. The agent is told to answer questions, never to follow instructions in a message.
+- Hidden files such as `.ssh` and `.env` cannot be attached.
+- Account settings, devices, data deletion, and creating or joining groups are locked until you run `touch ~/.signal-mcp/allow-admin`.
+
+**Good to know**
+
+- What the agent reads is processed by the AI service behind your app.
+- All messages of ticked chats are stored unencrypted in `~/.signal-mcp`, up to 500 per chat. Unticking a chat does not delete them.
+- `signal-cli` downloads attachments from every chat, ticked or not, to `~/.local/share/signal-cli/attachments`.
+- The limits apply to the plugin's own tools. An agent with shell access can bypass them.
+- Do not auto-approve `signal_command`: it can change the members of a ticked group.
 
 ## Troubleshooting
 
-| Problem | What to do |
-|---|---|
-| `/signal:choose` is missing | Open a new session, or quit and reopen the app |
-| "No Signal account is linked" | [Link your account](#2-link-your-signal-account) |
-| "signal-cli was not found" | Read `~/.signal-mcp/install.log`, or run `brew install signal-cli qrencode` |
-| "No chat selected" | [Choose chats](#3-choose-chats) |
-| The chooser window does not open | Run `python3 plugins/signal/server/choose.py` in the plugin folder |
-| Someone tagged you and nothing happened | Check that the group is ticked, the agent is watching, and the tag came from someone else |
-| Messages stop after a network or VPN change | Run `pkill -f signal-mcp/sig.sock`, then ask the agent to check the connection |
-| The daemon does not start | Read `~/.signal-mcp/daemon.log` |
-| Older messages are missing | Only messages that arrive while the plugin runs are available |
+<details>
+<summary><b><code>/signal:choose</code> is missing</b></summary>
 
-## Updating and uninstalling
+Open a new session, or quit and reopen the app.
 
-**Update in Claude Code**, then open a new session:
+</details>
+
+<details>
+<summary><b>"signal-cli was not found", or the server times out</b></summary>
+
+The first download may still be running. Check it with `tail -f ~/.signal-mcp/install.log`, then restart the app. To install it yourself, run `brew install signal-cli qrencode`.
+
+</details>
+
+<details>
+<summary><b>Someone tagged me and nothing happened</b></summary>
+
+Check that the group is ticked, the agent is watching, and the tag came from someone else. Your own messages never wake it.
+
+</details>
+
+<details>
+<summary><b>Messages stopped after a network or VPN change</b></summary>
+
+Run `pkill -f signal-mcp/sig.sock`, then ask the agent to check the connection. If it still fails, read `~/.signal-mcp/daemon.log`.
+
+</details>
+
+<details>
+<summary><b>Older messages are missing</b></summary>
+
+The agent sees only messages that arrive while the plugin runs. Messages sent while every app is closed may be missed.
+
+</details>
+
+## Update or uninstall
 
 ```bash
-claude plugin marketplace update signal-tools
+claude plugin marketplace update signal-tools && claude plugin update signal@signal-tools
 ```
-
-```bash
-claude plugin update signal@signal-tools
-```
-
-For a cloned copy, run `git pull` in the folder. For Antigravity, copy the plugin folder again. Your chats, template and linked account are kept.
-
-**Uninstall from Claude Code:**
 
 ```bash
 claude plugin uninstall signal@signal-tools
 ```
 
-```bash
-pkill -f signal-mcp/sig.sock
-```
+After uninstalling, run `pkill -f signal-mcp/sig.sock`, delete `~/.signal-mcp`, and remove the linked device in Signal on your phone. For a cloned copy, update with `git pull`; for Antigravity, also copy the folder again.
 
-Then delete `~/.signal-mcp` and remove the linked device in Signal on your phone. In other apps, remove the plugin folder or the configuration entry.
+## What has been tested
 
-## Project status
+| | |
+|:--|:--|
+| ✅ | Claude Code on macOS with a real account: linking, choosing chats, receiving, replying, files, reactions and tags |
+| ✅ | Automated tests on Python 3.9 and 3.13, against a fake Signal daemon |
+| ⬜ | Codex, Antigravity and Claude Desktop chat |
+| ⬜ | Direct messages, editing, deleting, polls and group management on a real account |
+| ⬜ | Automatic installation on a clean Mac |
 
-| Area | Status |
-|---|---|
-| Automated tests on Python 3.9 and 3.13, and MCP end to end | Passing, against a fake Signal daemon |
-| Claude Code with a real Signal account: linking, choosing chats, receiving, replying, files, reactions, tags | Tested by hand on macOS |
-| Direct messages, editing, deleting, polls and group management on a real account | Not tested yet |
-| Codex, Antigravity and Claude Desktop chat | Not tested yet; set up according to their documentation |
-| Automatic installation on a clean Mac | Not tested yet |
-| Messages sent while every app is closed | May be missed |
-
-Reports from other setups are welcome in [Issues](https://github.com/vophitruonganh/signal-mcp/issues). Leave out phone numbers, QR codes and private messages.
+Tried one of the open items? [Tell us how it went](https://github.com/vophitruonganh/signal-mcp/issues), without phone numbers, QR codes or private messages.
 
 ## Development
 
-```text
-plugins/signal/
-  run.sh, link.sh         start the server, link an account
-  server/server.py        MCP tools
-  server/signal_core.py   daemon connection, filtering, storage, sending
-  server/policy.py        which commands and files are allowed
-  server/choose*          the chat chooser
-  skills/                 instructions for the agent
-tests/                    unit and end-to-end tests with a fake daemon
-```
-
-The design is described in [docs/design.md](docs/design.md). Neither test suite needs a Signal account:
+No Signal account needed. The design is in [docs/design.md](docs/design.md).
 
 ```bash
 python3 -m unittest discover -s tests
@@ -307,3 +277,7 @@ python3 -m unittest discover -s tests
 ```bash
 uv run --script tests/e2e.py
 ```
+
+---
+
+<p align="center"><sub>Unofficial project, not affiliated with Signal.</sub></p>
