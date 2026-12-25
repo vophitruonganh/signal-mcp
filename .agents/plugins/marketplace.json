@@ -1,0 +1,10 @@
+{
+  "name": "signal-tools",
+  "interface": { "displayName": "Signal Tools" },
+  "plugins": [{
+    "name": "signal",
+    "source": { "source": "local", "path": "./plugins/signal" },
+    "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+    "category": "Productivity"
+  }]
+}

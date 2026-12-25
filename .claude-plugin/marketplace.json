@@ -1,0 +1,5 @@
+{
+  "name": "signal-tools",
+  "owner": { "name": "signal-tools" },
+  "plugins": [{ "name": "signal", "source": "./plugins/signal", "description": "Work with Signal" }]
+}
