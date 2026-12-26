@@ -175,6 +175,7 @@ Headings, tables and link labels are sent as typed, because Signal has no such f
 - Settings change only when you press **Save**.
 - Account settings, devices, data deletion, and creating or joining groups are locked until you run `touch ~/.signal-mcp/allow-admin`.
 - In Claude Code, a turn started by a Signal message can only reply: no commands, no file changes, no web.
+- In Claude Code, after the agent read Signal in a turn you started, it asks before deleting, force-pushing, releasing or deploying, sending data to a new place, or touching keys and startup files. Everyday coding, `git push` and pull requests are not interrupted. This catches the usual commands, not every disguised one.
 
 Someone who keeps trying gets one short, neutral notice. You can reword it or turn it off.
 

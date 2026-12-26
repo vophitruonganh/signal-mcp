@@ -17,5 +17,5 @@
 - `policy.needs_approval` holds a command, `review.py` stores it, and `signal_approve` runs exactly that command once. The server writes the summary the user sees, so the agent cannot misdescribe it.
 - `signal_approve` carries `anthropic/requiresUserInteraction`, so Claude Code asks in every permission mode. Other apps get a window from `windows.py`.
 - `guard.py` checks outgoing text. It is a safety net for obvious leaks and does not understand meaning.
-- `claude/lock.py` is a Claude Code hook. `UserPromptSubmit` tells a turn started by the watcher from one the user typed; `PreToolUse` then denies or asks.
+- `claude/lock.py` is a Claude Code hook. `UserPromptSubmit` tells a turn started by the watcher from one the user typed; `PreToolUse` then denies, or asks for the risky actions listed in `claude/risk.py`. Asking for every command made people stop reading the question, so everyday coding passes.
 - `prefs.py` holds the settings. Only a window writes them.

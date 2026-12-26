@@ -169,16 +169,15 @@ class HookTest(test_lock.LockTest):
         for read in ("signal_review", "signal_command", "signal_members"):
             self.prompt("hello")
             self.tool("mcp__signal__" + read)
-            for tool in ("Bash", "Agent", "CronCreate"):
-                with self.subTest(read, tool=tool):
-                    self.assertEqual(self.tool(tool), "ask")
+            with self.subTest(read):
+                self.assertEqual([self.tool("Bash", command="git push --force"), self.tool("CronCreate")], ["ask", "ask"])
 
     def test_other_routes_to_the_settings(self):
         self.prompt("hello")
         self.tool("mcp__signal__signal_history")
         self.assertEqual(self.tool("Bash", command="cd ~ && printf '{}' > .sig*/settings.json"), "deny")
         self.assertEqual(self.tool("Edit", file_path=test_lock.PLUGIN + "/server/policy.py"), "deny")
-        self.assertEqual(self.tool("Bash", command="tail ~/.signal-mcp/daemon.log"), "ask")
+        self.assertEqual(self.tool("Bash", command="tail ~/.signal-mcp/daemon.log"), "pass")
 
     def test_a_missing_python_never_blocks_typing_or_other_sessions(self):
         self.prompt(test_lock.WAKE)

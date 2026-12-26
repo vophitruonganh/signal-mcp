@@ -1,7 +1,7 @@
 """Claude Code hook: what the agent may do on the computer while it handles Signal messages.
 
-A turn started by a new Signal message can only reply. In a turn the user started, commands and edits need the
-user's yes once Signal messages were read in it. The plugin's own files are never edited by the agent.
+A turn started by a new Signal message can only reply. In a turn the user started, only risky actions (risk.py) need
+the user's yes once Signal messages were read in it. The plugin's own files are never edited by the agent.
 """
 import json
 import os
@@ -9,11 +9,12 @@ import re
 import sys
 import time
 
+import risk
+
 SIGNAL_TOOL = re.compile(r"mcp__(?:plugin_signal_)?signal__(\w+)$")
 USER_ONLY = {"signal_approve", "signal_settings", "signal_people", "signal_choose_chats"}
 READS = {"signal_wait_for_messages", "signal_history", "signal_members", "signal_review", "signal_command"}
 HARMLESS = {"ToolSearch", "TodoWrite", "TaskCreate", "TaskUpdate", "TaskList", "TaskGet", "TaskStop"}
-QUIET = HARMLESS | {"Read", "Grep", "Glob", "Skill", "AskUserQuestion", "EnterPlanMode", "ExitPlanMode"}
 LOGS = re.compile(r"\.signal-mcp/(?:install|setup|daemon)\.log\b")
 GLOBBED = re.compile(r"(?:^|[\s/\"'=])\.s\w*[*?\[]")  # .sig*/settings.json; other tricks still meet Claude Code's own prompt
 APP = "mcp__ccd_turn__"  # the desktop app's task list
@@ -67,8 +68,11 @@ def before_tool(event, turn, state):
         if signal_tool and signal_tool.group(1) in READS:
             with open(turn, "w") as f:
                 f.write("read")
-        elif mode and not signal_tool and tool not in QUIET and not tool.startswith(APP):
-            answer("ask", "Signal messages were just read, so this needs your yes. Allow it only if you asked for it.")
+        elif mode and not signal_tool:
+            why = risk.reason(tool, args)
+            if why:
+                answer("ask", f"Signal plugin: messages from other people were read, and this {why}. Allow it only if "
+                              "you asked for it.")
         return None
     if signal_tool:
         allowed = signal_tool.group(1) not in USER_ONLY
@@ -92,7 +96,7 @@ def on_prompt(event, turn, state):
         if "New Signal message" in prompt:
             with open(turn, "w") as f:
                 f.write("signal")
-        elif os.path.exists(turn):  # another background job finished: its turn may work, but asks first
+        elif os.path.exists(turn):  # another background job finished: its turn may work, but risky actions ask first
             with open(turn, "w") as f:
                 f.write("read")
         return
