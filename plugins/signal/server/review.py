@@ -1,6 +1,5 @@
 """The list of things waiting for the user: requests from chats, drafts, held commands and repeated attempts."""
 import json
-import os
 import re
 import time
 
@@ -25,8 +24,8 @@ def same(text):
 class Review:
     """kind: request (from a chat), action (a command ready to run), question (for the user), refused."""
 
-    def __init__(self, connect, home):
-        self._db, self.flag = connect, os.path.join(home, "waiting")
+    def __init__(self, connect):
+        self._db = connect
         with self._db() as db:
             db.executescript(SCHEMA)
             if "files" not in [row[1] for row in db.execute("PRAGMA table_info(held)")]:
@@ -36,15 +35,6 @@ class Review:
         """A day after the user saw it, not after it was asked: they may be away for a weekend."""
         db.execute("UPDATE held SET status='expired' WHERE status='open' AND kind!='question' AND seen>0 AND seen<?",
                    (time.time() - DAY,))
-
-    def _mark(self, db):
-        """A file with the number of unseen items, so the hook can check without opening the database."""
-        count = db.execute("SELECT count(*) FROM held WHERE status='open' AND seen=0").fetchone()[0]
-        if count:
-            with open(self.flag, "w") as f:
-                f.write(str(count))
-        elif os.path.exists(self.flag):
-            os.unlink(self.flag)
 
     def add(self, kind, chat_id, author, who, request, effect="", draft="", message_id="", method=None,
             params=None, summary="", files=""):
@@ -80,7 +70,6 @@ class Review:
                     " method, params, summary, files) VALUES (?,?,'open',?,?,?,?,?,?,?,?,?,?,?)",
                     (time.time(), kind, chat_id, author, who, request, effect, draft, message_id, method,
                      json.dumps(params, ensure_ascii=False) if params is not None else None, summary, files)).lastrowid
-                self._mark(db)
                 return held_id, "added"
             finally:
                 db.execute("COMMIT")
@@ -113,7 +102,6 @@ class Review:
             db.execute("UPDATE held SET seen=? WHERE status='open' AND seen=0", (time.time(),))
             db.execute("UPDATE held SET status='shown' WHERE status='open' AND kind='refused'")
             db.execute("UPDATE attempts SET seen=1")
-            self._mark(db)
         result = {"chat_ids": [r[2] for r in rows], "waiting": [], "refused": [], "questions": [], "repeated_attempts": [
             {"who": names.get(a, "someone"), "chat": chats.get(c, "a chat no longer selected"), "times": n}
             for a, c, n, seen in tries if not seen]}
@@ -129,7 +117,6 @@ class Review:
         with self._db() as db:
             for held_id in ids:
                 db.execute("UPDATE held SET status=? WHERE id=? AND status='open'", (status, held_id))
-            self._mark(db)
 
     def get(self, held_id):
         with self._db() as db:
@@ -143,5 +130,4 @@ class Review:
         with self._db() as db:
             taken = db.execute("UPDATE held SET status='done' WHERE id=? AND status='open' AND kind='action'",
                                (held_id,)).rowcount
-            self._mark(db)
         return bool(taken)

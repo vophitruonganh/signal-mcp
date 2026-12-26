@@ -58,6 +58,9 @@ def suggest(signal, change):
         rule = {"text": clean_text(change["add_rule"]).replace("\n", " ")}
         prefs["rules"].append({**rule, "chat": chat_id} if chat_id else rule)
         changed.add("rules")
+    if change.get("add_check"):
+        prefs["checks"].append(clean_text(change["add_check"]).replace("\n", " "))
+        changed.add("checks")
     if change.get("add_blocked_word"):
         prefs["blocked"].append(clean(change["add_blocked_word"]))
         changed.add("blocked")
@@ -108,6 +111,9 @@ def settings_form(signal, prefs, changed):
          "label": "My rules, one per line. Start with [Chat name] for one chat only",
          "value": "\n".join(reverse.get(r.get("chat"), "") + r["text"] for r in prefs["rules"]
                             if not r.get("chat") or r["chat"] in chats)},
+        {"type": "area", "id": "checks", "lines": 3, "changed": "checks" in changed,
+         "label": "Prompt injection rules for incoming messages, one per line. Say what to stop, or what is fine",
+         "value": "\n".join(prefs["checks"])},
         {"type": "area", "id": "blocked", "lines": 2, "changed": "blocked" in changed,
          "label": "Words that must never be sent, one per line", "value": "\n".join(prefs["blocked"])},
         {"type": "check", "id": "notice_on", "value": prefs["notice_on"],
@@ -126,7 +132,7 @@ def settings_form(signal, prefs, changed):
 def read_settings(signal, prefs, got):
     """The window's values as settings."""
     chats = labels(signal.selected())
-    new = {**prefs, "default": {}, "rules": [], "blocked": P.lines(got["blocked"]),
+    new = {**prefs, "default": {}, "rules": [], "checks": P.lines(got["checks"]), "blocked": P.lines(got["blocked"]),
            "notice_on": got["notice_on"], "notice": " ".join(P.lines(got["notice"])) or P.NOTICE,
            "templates": {n: got[f"template:{n}"].strip() for n in prefs["templates"] if got[f"template:{n}"].strip()},
            "chats": {i: c for i, c in prefs["chats"].items() if i not in chats}}  # chats unticked for now

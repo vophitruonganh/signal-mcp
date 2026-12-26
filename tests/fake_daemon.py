@@ -1,6 +1,7 @@
 import json, os, socket, threading
 
 ME = "me-uuid"
+os.environ.setdefault("SIGNAL_CHECKER", "off")  # tests never ask a real model
 
 
 class FakeDaemon:

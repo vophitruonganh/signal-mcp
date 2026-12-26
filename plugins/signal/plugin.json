@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "signal",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Work with Signal in the groups and contacts you choose"
 }

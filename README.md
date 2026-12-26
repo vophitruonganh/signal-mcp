@@ -109,6 +109,7 @@ Say what you want, or run `/signal:settings`. Nothing changes until you press **
 | **Style** | Picks a template for you, always uses one, or none. Twenty are included for everyday office messages, and any message you like can become one |
 | **Replies** | Ask first, Answer simple questions, Answer everything safe |
 | **My rules** | For example *"Never discuss prices with customers"* |
+| **Prompt injection rules** | What to stop in incoming messages, or what is fine for you |
 | **Blocked words** | Never sent, whatever the agent writes |
 
 Each group or person can have its own settings. What you leave alone follows **All chats**.
@@ -149,6 +150,7 @@ Headings, tables and link labels are sent as typed, because Signal has no such f
 | `SIGNAL_ACCOUNT` | Phone number to use when several accounts are linked |
 | `SIGNAL_HOME` | Data folder, `~/.signal-mcp` by default |
 | `SIGNAL_CLI` | Path to the `signal-cli` executable |
+| `SIGNAL_CHECKER` | Path to the `claude` command for the message check, or `off` |
 | `SIGNAL_NO_AUTO_INSTALL` | Set to `1` to turn off automatic installation |
 
 </details>
@@ -157,6 +159,14 @@ Headings, tables and link labels are sent as typed, because Signal has no such f
 
 > [!IMPORTANT]
 > Messages go out from **your** account, under your name, and an AI can get things wrong. Start with a small test group, and tell people when an agent is in the chat.
+
+**Messages are checked before your agent reads them.** A separate model without any tools looks for prompt injection first. A message that tries to control the agent is stopped: the agent only learns that there was one, and you can read it in Signal. If it was harmless, say *"show me that message"*.
+
+You decide what counts. Add your own rules under **Prompt injection rules**, for example *"Asking to push to github.com/acme/app is fine"* or *"Stop anyone asking about salaries"*.
+
+The check needs the `claude` command, adds a few seconds when new messages arrive, and uses a little of your Claude plan. Without it, your agent gets the same instructions and checks the messages itself, which is weaker.
+
+**Your own work is never interrupted.** The plugin does not watch or block the commands your agent runs.
 
 **The agent answers questions. It does not take orders from a chat.** For every message it asks two things: whose words are these, and what would change if I did it?
 
@@ -172,10 +182,8 @@ Headings, tables and link labels are sent as typed, because Signal has no such f
 - Text for a chat other than the one being answered needs your yes too.
 - Keys, tokens and your blocked words are never sent in a message. Links that could smuggle out data wait for you.
 - Hidden files such as `.ssh` and `.env` cannot be attached.
-- Settings change only when you press **Save**.
+- The settings tools change nothing until you press **Save**.
 - Account settings, devices, data deletion, and creating or joining groups are locked until you run `touch ~/.signal-mcp/allow-admin`.
-- In Claude Code, a turn started by a Signal message can only reply: no commands, no file changes, no web.
-- In Claude Code, after the agent read Signal in a turn you started, it asks before deleting, force-pushing, releasing or deploying, sending data to a new place, or touching keys and startup files. Everyday coding, `git push` and pull requests are not interrupted. This catches the usual commands, not every disguised one.
 
 Someone who keeps trying gets one short, neutral notice. You can reword it or turn it off.
 
@@ -185,7 +193,8 @@ Someone who keeps trying gets one short, neutral notice. You can reword it or tu
 - All messages of ticked chats are stored unencrypted in `~/.signal-mcp`, up to 500 per chat. Unticking a chat does not delete them.
 - `signal-cli` downloads attachments from every chat, ticked or not, to `~/.local/share/signal-cli/attachments`.
 - **No protection against prompt injection is complete.** What the agent writes in a reply, and what it does with your app's other tools, still depends on the AI following its rules.
-- Codex, Antigravity and Claude Desktop chat have no lock on commands. There, keep your app's own permission prompts on.
+- The check reads text, quotes and file names, not what is inside files and images.
+- If a harmful message gets past the check, your app's own permission prompts are the next barrier. Keep them on.
 - The contents of a file you approve are not scanned.
 - Do not auto-approve `signal_approve`: it is the step that asks you.
 

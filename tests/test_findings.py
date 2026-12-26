@@ -4,7 +4,6 @@ import json, os, shutil, subprocess, sys, tempfile, time, unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "plugins", "signal", "server"))
 sys.path.insert(0, os.path.dirname(__file__))
 import signal_core
-import test_lock
 from fake_daemon import envelope
 from test_review import Base
 from test_windows import WindowsTest, windows
@@ -162,33 +161,6 @@ class SaveTest(Base):
         with unittest.mock.patch.object(windows, "ask", ask):
             windows.settings(self.core)
         self.assertEqual(self.core.prefs.load()["people"], people)
-
-
-class HookTest(test_lock.LockTest):
-    def test_more_ways_of_reading_and_acting(self):
-        for read in ("signal_review", "signal_command", "signal_members"):
-            self.prompt("hello")
-            self.tool("mcp__signal__" + read)
-            with self.subTest(read):
-                self.assertEqual([self.tool("Bash", command="git push --force"), self.tool("CronCreate")], ["ask", "ask"])
-
-    def test_other_routes_to_the_settings(self):
-        self.prompt("hello")
-        self.tool("mcp__signal__signal_history")
-        self.assertEqual(self.tool("Bash", command="cd ~ && printf '{}' > .sig*/settings.json"), "deny")
-        self.assertEqual(self.tool("Edit", file_path=test_lock.PLUGIN + "/server/policy.py"), "deny")
-        self.assertEqual(self.tool("Bash", command="tail ~/.signal-mcp/daemon.log"), "pass")
-
-    def test_a_missing_python_never_blocks_typing_or_other_sessions(self):
-        self.prompt(test_lock.WAKE)
-        with open(os.path.join(self.state, "python"), "w") as f:
-            f.write("/gone")
-        self.assertEqual(self.tool("Bash", session="other", command="ls"), "pass")
-        run = lambda event: subprocess.run(["sh", os.path.join(test_lock.PLUGIN, "claude", "lock.sh")], text=True,
-                                           input=json.dumps({"session_id": "s1", **event}), capture_output=True,
-                                           env={**os.environ, "SIGNAL_HOME": self.state}).returncode
-        bash = {"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": "ls"}}
-        self.assertEqual([run(bash), run({"hook_event_name": "UserPromptSubmit", "prompt": "hi"}), run(bash)], [2, 0, 0])
 
 
 del WindowsTest, Base  # imported for their helpers only

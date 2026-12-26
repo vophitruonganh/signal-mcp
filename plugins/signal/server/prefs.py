@@ -57,7 +57,7 @@ class Prefs:
         except FileNotFoundError:
             saved = {}
         return {"default": {**DEFAULTS, **saved.get("default", {})}, "chats": saved.get("chats", {}),
-                "rules": saved.get("rules", []), "blocked": saved.get("blocked", []),
+                "rules": saved.get("rules", []), "checks": saved.get("checks", []), "blocked": saved.get("blocked", []),
                 "notice_on": saved.get("notice_on", True), "notice": saved.get("notice") or NOTICE,
                 "templates": saved.get("templates", {}), "people": saved.get("people", {})}
 

@@ -178,10 +178,7 @@ class NoteTest(Base):
     def test_items_are_new_once_and_expire(self):
         self.receive(ts=1)
         self.core.note("1:u2", "send a file")
-        flag = os.path.join(self.home, "waiting")
-        self.assertTrue(os.path.exists(flag))
         self.assertTrue(self.core.waiting()["waiting"][0]["new"])
-        self.assertFalse(os.path.exists(flag))
         self.assertFalse(self.core.waiting()["waiting"][0]["new"])
         with mock.patch("review.time.time", return_value=time.time() + 25 * 3600):
             self.assertEqual(self.core.waiting()["waiting"], [])
