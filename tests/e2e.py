@@ -50,6 +50,12 @@ async def main():
         assert bad.isError
         assert [p.name for p in (await s.list_prompts()).prompts] == ["choose", "settings"]
         listed = {t.name: t for t in (await s.list_tools()).tools}
+        hints = {n: t.annotations and [t.annotations.readOnlyHint, t.annotations.destructiveHint,
+                                       t.annotations.idempotentHint, t.annotations.openWorldHint] for n, t in listed.items()}
+        assert all(h and all(isinstance(v, bool) for v in h) for h in hints.values()), hints
+        assert {n for n, h in hints.items() if h[0]} == {"signal_status", "signal_list_groups", "signal_members",
+                                                         "signal_history", "signal_help"}, hints
+        assert {n for n, h in hints.items() if h[1]} == {"signal_command", "signal_approve"}, hints
         assert listed["signal_approve"].meta == {"anthropic/requiresUserInteraction": True}
         assert got["how_to_reply"]["G1="]["persona"].startswith("Natural"), got
         path = os.path.join(home, "a.txt")
