@@ -8,6 +8,7 @@
   <img src="https://img.shields.io/badge/protocol-MCP-2c6bed" alt="Protocol: MCP">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-2c6bed" alt="License: Apache 2.0"></a>
   <img src="https://img.shields.io/badge/status-early%20release-e0a100" alt="Status: early release">
+  <a href="https://m8ven.ai/mcp/vophitruonganh/signal-mcp?s=readme"><img src="https://m8ven.ai/badge/mcp/vophitruonganh/signal-mcp?variant=verified" alt="M8ven Verified"></a>
 </p>
 
 <p align="center">
